@@ -20,10 +20,12 @@
 #include "main.h"
 #include "dma.h"
 #include "fatfs.h"
+#include "ff.h"
 #include "sdmmc.h"
 #include "spi.h"
 #include "usart.h"
 #include "gpio.h"
+#include <stdio.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -59,6 +61,12 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+int __io_putchar(int ch)
+{
+    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+    return ch;
+}
+ 
 
 /* USER CODE END 0 */
 
@@ -70,10 +78,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  FRESULT res; /* FatFs function common result code */
-  uint32_t byteswritten, bytesread; /* File write/read counts */
-  uint8_t wtext[] = "STM32 FATFS works great!"; /* File write buffer */
-  uint8_t rtext[_MAX_SS];/* File read buffer */
 
   /* USER CODE END 1 */
 
@@ -101,25 +105,38 @@ int main(void)
   MX_SDMMC1_SD_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
-  	if(f_mount(&SDFatFS, (TCHAR const*)SDPath, 0) != FR_OK)
-	{
-		Error_Handler();
-	}
-	else
-	{
-		if(f_mkfs((TCHAR const*)SDPath, FM_ANY, 0, rtext, sizeof(rtext)) != FR_OK)
-	 {
-			Error_Handler();
-	 }
-	}
-	f_mount(&SDFatFS, (TCHAR const*)NULL, 0);
+  //setvbuf(stdout, NULL, _IONBF, 0);
 
+  /* Read a text file and display it */
+  //FATFS FatFs;   /* Work area (filesystem object) for logical drive */
+
+  FIL fil;        /* File object */
+  char line[512]; /* Line buffer */
+  FRESULT fr;     /* FatFs return code */
+
+  /* Give a work area to the default drive */
+  f_mount(&SDFatFS, "", 0);
+
+  /* Open a text file */
+  fr = f_open(&fil, "MIAOU.txt", FA_READ);
+  if (fr) return (int)fr;
+
+  /* Read every line and display it */
+  while (f_gets(line, sizeof line, &fil)) {
+      printf("%s", line);
+  }
+
+  /* Close the file */
+  f_close(&fil);
+
+ 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
