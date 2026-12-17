@@ -43,20 +43,20 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # Add sources to executable
-file(GLOB LCD_SRC "lcd/*.c")
-file(GLOB Images "Images/*.c")
+#file(GLOB LCD_SRC "lcd/*.c")
+#file(GLOB Images "Images/*.c")
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
-    ${LCD_SRC}
-    ${Images}
+ #   ${LCD_SRC}
+  #  ${Images}
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
-    lcd
-    Images
+  #  lcd
+   # Images
 )
 
 # Add project symbols (macros)
