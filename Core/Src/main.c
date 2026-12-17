@@ -118,41 +118,31 @@ int main(void)
   
 
   /* USER CODE BEGIN 1 */
-FRESULT res; /* FatFs function common result code */
-uint32_t byteswritten, bytesread; /* File write/read counts */
-uint8_t wtext[] = "STM32 FATFS works great!"; /* File write buffer */
-uint8_t rtext[_MAX_SS];/* File read buffer */
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  
-  if(f_mount(&SDFatFS, (TCHAR const*)SDPath, 0) != FR_OK)
-	{
-		Error_Handler();
-	}
-	else
-	{
-		if(f_mkfs((TCHAR const*)SDPath, FM_ANY, 0, rtext, sizeof(rtext)) != FR_OK)
-	 {
-			Error_Handler();
-	 }
-		else
-		{
-			//Open file for writing (Create)
-			if(f_open(&SDFile, "MIAOU.TXT",FA_READ) != FR_OK)
-			{
-				Error_Handler();
-			}
-			else
-			{
-				//Write to the text file
-        res = f_read(&SDFile, rtext, );
-				f_close(&SDFile);
-			}
-		}
-	}
-	f_mount(&SDFatFS, (TCHAR const*)NULL, 0);
+   /* Read a text file and display it */
+  //FATFS FatFs;   /* Work area (filesystem object) for logical drive */
+
+  FIL fil;        /* File object */
+  char line[512]; /* Line buffer */
+  FRESULT fr;     /* FatFs return code */
+
+  /* Give a work area to the default drive */
+  f_mount(&SDFatFS, "", 0);
+
+  /* Open a text file */
+  fr = f_open(&fil, "MIAOU.txt", FA_READ);
+  if (fr) return (int)fr;
+
+  /* Read every line and display it */
+  while (f_gets(line, sizeof line, &fil)) {
+      printf("%s", line);
+  }
+
+  /* Close the file */
+  f_close(&fil);
 
   while (1) {
     
