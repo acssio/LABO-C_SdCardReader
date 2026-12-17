@@ -111,13 +111,14 @@ int main(void)
   uint8_t* buff;
   UINT temp = 0;
 
-  if (f_open(&SDFile, "MIAOU.TXT", FA_READ)){
 
-  }
-  else {
-    f_read(&SDFile, buff, 10, &temp);
-    f_close(&SDFile);
-    printf("%s", buff);
+  if (f_mount(&SDFatFS, (TCHAR const*) SDPath, 0) == FR_OK){
+    
+    if (f_open(&SDFile, "MIAOU.TXT", FA_READ) == FR_OK){
+      f_read(&SDFile, buff, 10, &temp);
+      f_close(&SDFile);
+      printf("%s\n", buff);
+    }
   }
 
 
