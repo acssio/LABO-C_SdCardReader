@@ -59,6 +59,8 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define DC_LCD_Pin GPIO_PIN_8
 #define DC_LCD_GPIO_Port GPIOB
+#define uSD_Detect_Pin GPIO_PIN_13
+#define uSD_Detect_GPIO_Port GPIOC
 #define JOY_LEFT_Pin GPIO_PIN_7
 #define JOY_LEFT_GPIO_Port GPIOF
 #define nCS_LCD_Pin GPIO_PIN_6
