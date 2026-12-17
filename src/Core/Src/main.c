@@ -108,32 +108,6 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 
-  uint8_t* buff;
-  UINT temp = 0;
-
-
-  if (f_mount(&SDFatFS, (TCHAR const*) SDPath, 0) == FR_OK){
-    
-    if (f_open(&SDFile, "MIAOU.TXT", FA_READ) == FR_OK){
-      f_read(&SDFile, buff, 2000, &temp);
-      f_close(&SDFile);
-      printf("%s\n", buff);
-    }
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   while (1)
   {
