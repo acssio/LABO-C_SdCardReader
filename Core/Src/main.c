@@ -26,6 +26,8 @@
 #include "LCD_GUI.h"
 #include "LCD_BMP.h"
 #include <stdio.h>
+#include <string.h> 
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -83,206 +85,7 @@ static void MX_SDMMC1_SD_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-uint32_t DrawBmp(BMP_STRUCT * bmpHeader, uint32_t posX, uint32_t posY, uint16_t * displayBuffer)
-{
-	uint32_t width = bmpHeader->biWidth ;
-	uint32_t height = bmpHeader->biHeight; 	
-	
-	LCD_Init(SCAN_DIR_DFT); 
-	
-	//variables for image read 
-	uint8_t *pixel = 0; 								
-	pixel = (uint8_t *) bmpHeader;	 					//pointer to bmpheader struct
-	pixel = pixel+bmpHeader->bfOffBits; 			//offset to where the bit pixel starts 
-	uint32_t rowsize = ((width * 3 + 3)/4)*4; //calculate num bytes per row 
-	
-	if (bmpHeader->bfType != 0x4D42)					//check if bitmap type
-	{
-		return -1; 
-		//error 
-	}
-	else if (height>LCD_HEIGHT || width>LCD_WIDTH)	//check bitmap size 
-	{
-		return -1; 
-		//code error 
-	}
-		else if (bmpHeader->biCompression != 0 )	
-	{
-		return -1; 
-	}
-	else{
-		for (int y = 0; y<height; y++)							//fill line 
-		{
-			//uint8_t *currentRow = pixel + y;				//not including padding
-			uint8_t *currentRow = pixel + y*rowsize;	//including padding 
-			for (int x = 0; x<width; x++)							//fill colum 
-			{
-				uint8_t *currentPixel = currentRow + x*3; 
-				uint32_t index = (posY + y) * LCD_WIDTH + (posX + x); 
-				
-				displayBuffer[index] = RGB2COLOR(currentPixel[0],currentPixel[1],currentPixel[2]);  //fill buffer with color translation 
-			}
-		}
-	}
-	return 0;
-}
 
-uint32_t DrawBmpFast(BMP_STRUCT * bmpHeader,uint16_t posX,uint16_t posY, uint16_t * display)
-{
-	uint32_t index;
-	uint32_t x=0;
-	uint32_t y=0;
-  uint8_t  * pictPtr;
-  uint8_t  padding;
-  uint16_t lineLengthInBytes;
-  uint16_t color,jumpColor;
-	uint8_t * colorTblPtr;
-	uint32_t jumpCount;
-	uint8_t pixelCount;
-	uint8_t endOfImage = 0;
-	index = 0;
-	/*------------------------------------------------------------------*/
-    pictPtr = (uint8_t *)bmpHeader + bmpHeader->bfOffBits;
-	/*------------------------------------------------------------------*/
-	if(bmpHeader->bfType != 0x4D42) return -1;	/* not a BMP file		*/
-	if((bmpHeader->biWidth + posX) > 128) return -1;	/* too width	*/
-	if((bmpHeader->biHeight + posY) > 128) return -1;	/* too height	*/
-	if(bmpHeader->biBitCount == 24) goto bmp24;	// is 24 bit/pixel		
-	if(bmpHeader->biBitCount != 8) return -1;		// not 8 bits color
-	if(bmpHeader->biCompression != 1) return -1;	// not RLE_8 mode
-	//==============================================================
-	//	LCD_SetWindows(posX,posY,posX+bmpHeader->biWidth,posY+bmpHeader->biHeight);
-	//bmp_RLE_8:
-	colorTblPtr = (uint8_t *)bmpHeader + 54;
-	jumpColor = RGB2COLOR(colorTblPtr[2],colorTblPtr[1],colorTblPtr[0]);
-	do
-	{
-		if(pictPtr[0] == 0)
-		{
-			switch(pictPtr[1])
-			{
-				//------------------------------------------------------------
-				case 0:		// next line
-          pictPtr += 2;                // increment image pointer
-					if(x==0)
-					{
-						break;
-					}
-					
-					
-					for(uint32_t i = 0; i < bmpHeader->biWidth - x; i++) {
-						display[index] = jumpColor;
-						index++;
-					}					
-					x = 0;
-					y++;
-				break;
-					//------------------------------------------------------------
-        case 1:                       // end of image
-					x = 0;
-					//y++;
-          for(uint32_t i=0;i<(bmpHeader->biHeight - y )*bmpHeader->biWidth;i++) // and others lines
-          {
-						display[index] = jumpColor;
-						index++;
-						x++;
-						if(x == bmpHeader->biWidth)
-						{
-							x = 0;
-							y++;
-						}
-          }
-          endOfImage = 1;             // set flag
-        break;
-					//--------------------------------------------------------------
-        case 2:                       // jump to (entry 0 for color is used)
-          jumpCount = pictPtr[2] + pictPtr[3] * bmpHeader->biWidth;
-				
-          for(uint32_t i=0;i<jumpCount;i++)
-          {
-						display[index] = jumpColor;
-						index++;
-						x++;
-						if(x == bmpHeader->biWidth)
-						{
-							x = 0;
-							y++;
-						}          
-					}
-          pictPtr += 4;
-        break;
-        default:                      // not coded pixels
-          pixelCount = pictPtr[1];     // get number of following pixels
-          for(uint32_t i=0;i < pixelCount;i++)
-          {
-						color = RGB2COLOR(colorTblPtr[2 + (pictPtr[2+i]*4)],
-							colorTblPtr[1 + (pictPtr[2+i]*4)],colorTblPtr[0 +(pictPtr[2+i]*4)]);
-						display[index] = color;
-						index++;						
-						x++;
-						if(x == bmpHeader->biWidth)
-						{
-							x = 0;
-							y++;
-						}     
-          }
-          if(pixelCount < 255)
-          {
-            pixelCount = (pixelCount+1) & 0xFE; // to upper even (RLE defs)
-            pictPtr+=pixelCount+2;       // increment image pointer
-          }
-          else
-          {
-              pictPtr += 258;
-          }
-        break;
-      }
-    }
-    else                              // coded pixels
-    {
-      pixelCount = pictPtr[0];         // number of same pixels
-			color = RGB2COLOR(colorTblPtr[2 + pictPtr[1]*4],
-							colorTblPtr[1 + pictPtr[1]*4],colorTblPtr[0 +pictPtr[1]*4]);
-      for(uint32_t i=0;i < pixelCount;i++)
-      {
-						display[index] = color;
-						index++;
-				x++;
-				if(x == bmpHeader->biWidth)
-				{
-					x = 0;
-					y++;
-				}    
-      }
-      pictPtr+=2;                      // increment image pointer
-    }					
-	}while(endOfImage == 0);
-
-	return 0;
-//=======================================================================	
-bmp24:
-	lineLengthInBytes = ((bmpHeader->biWidth * 3) + 3) & ~0x3;
-	padding = lineLengthInBytes - (bmpHeader->biWidth * 3);
-	/*------------------------------------------------------------------*/
-    for(y=0;y<bmpHeader->biHeight;y++)			/* for height			*/
-    {
-    	for(x=0;x<bmpHeader->biWidth;x++)		/* for width			*/
-    	{
-    		color = RGB2COLOR(pictPtr[2],pictPtr[1],pictPtr[0]);
-				display[x+128*y] = color;
-    		pictPtr += 3;
-    	}
-    	pictPtr = pictPtr + padding;
-    }
-    return 0;
-}
-
-	// DMA transmit complete callback
-	void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi) {
-    if (hspi->Instance == SPI2) {
-        // Transmission complete
-    }
-	}
 
 /* USER CODE END 0 */
 
@@ -294,7 +97,10 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+FRESULT res; /* FatFs function common result code */
+uint32_t byteswritten, bytesread; /* File write/read counts */
+uint8_t wtext[] = "STM32 FATFS works great!"; /* File write buffer */
+uint8_t rtext[_MAX_SS];/* File read buffer */
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -320,56 +126,46 @@ int main(void)
   MX_SDMMC1_SD_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
-		LCD_Init(SCAN_DIR_DFT); 
-		LCD_Clear(RGB2COLOR(0,0,0), &buffer[0]);
-		
-		//DrawBmp((BMP_STRUCT*)angryRle,20,40,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);
-		//setvbuf(stdout, NULL, _IONBF, 0); 
-		SCB_EnableICache(); // Enable Instruction cache
-		SCB_EnableDCache(); // Enable Data cache
-		
-		//uint32_t start = HAL_GetTick();
-		//DrawBmp((BMP_STRUCT*)logo,0,0,&buffer[0]); 
-		//LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);
-		//uint32_t finish = HAL_GetTick();
-		//uint32_t result = finish-start; 
-		DrawBmpFast((BMP_STRUCT*)f1,0,0,&buffer2[0]); 
-		DrawBmpFast((BMP_STRUCT*)f0,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);		
-		
-		//HAL_DMA_PollForTransfer(&hdma_spi2_tx, , 1000); //verify if previous transfer done 
+	if(f_mount(&SDFatFS, (TCHAR const*)SDPath, 0) != FR_OK)
+		{
+			Error_Handler();
+		}
+		else
+		{
+			if(f_mkfs((TCHAR const*)SDPath, FM_ANY, 0, rtext, sizeof(rtext)) != FR_OK)
+		 {
+				Error_Handler();
+		 }
+			else
+			{
+				//Open file for writing (Create)
+				if(f_open(&SDFile, "STM32.TXT", FA_CREATE_ALWAYS | FA_WRITE) != FR_OK)
+				{
+					Error_Handler();
+				}
+				else
+				{
+					//Write to the text file
+					res = f_write(&SDFile, wtext, strlen((char *)wtext), (void *)&byteswritten);
+					if((byteswritten == 0) || (res != FR_OK))
+					{
+						Error_Handler();
+					}
+					else
+					{
+						f_close(&SDFile);
+					}
+				}
+			}
+		}
+		f_mount(&SDFatFS, (TCHAR const*)NULL, 0);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-		HAL_SPI_Transmit_DMA(&hspi2,testDMA, 128);
-		uint32_t start = HAL_GetTick();
-		//drawing loop
-		DrawBmpFast((BMP_STRUCT*)f0,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		//get fps
-		uint32_t finish = HAL_GetTick();
-		uint32_t result = finish-start; 
-		
-		DrawBmpFast((BMP_STRUCT*)f1,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		DrawBmpFast((BMP_STRUCT*)f2,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		DrawBmpFast((BMP_STRUCT*)f3,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		DrawBmpFast((BMP_STRUCT*)f4,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		DrawBmpFast((BMP_STRUCT*)f5,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		DrawBmpFast((BMP_STRUCT*)f6,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		DrawBmpFast((BMP_STRUCT*)f7,0,0,&buffer[0]); 
-		LCD_DrawBuffer(&buffer[0], SCAN_DIR_DFT);	
-		
-		printf("FPS: %d\r\n", result); 
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
