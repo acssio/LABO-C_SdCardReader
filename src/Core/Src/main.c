@@ -110,16 +110,41 @@ int main(void)
 
   UINT temp = 0;
   uint8_t* buff;
+	char b[] = "The escape code is 'ESE-I5#2026'.";
+	FRESULT res;
+
+	uint32_t byteswritten, bytesread; /* File write/read counts */
+	uint8_t rtext[_MAX_SS];/* File read buffer */
 
 
   if (f_mount(&SDFatFS, (TCHAR const*) SDPath, 0) == FR_OK){
     
-    if (f_open(&SDFile, "MIAOU.c", FA_READ) == FR_OK){
+    if (f_open(&SDFile, "MIAOU.TXT", FA_READ) == FR_OK){
+      f_read(&SDFile, buff, 2000, &temp);
+      f_close(&SDFile);
+      printf("%s\n", buff);
+    }
+
+    
+    if (f_open(&SDFile, "RESULTATS.TXT", FA_CREATE_ALWAYS | FA_WRITE) == FR_OK){
+      res = f_write(&SDFile, b, sizeof((char *)b), (void *)&byteswritten);
+				if((byteswritten == 0) || (res != FR_OK))
+				{
+					Error_Handler();
+				}
+				else
+				{
+					f_close(&SDFile);
+				}
+    }
+		if (f_open(&SDFile, "RESULTATS.TXT", FA_READ) == FR_OK){
       f_read(&SDFile, buff, 2000, &temp);
       f_close(&SDFile);
       printf("%s\n", buff);
     }
   }
+    
+    
 	
   while (1)
   {
