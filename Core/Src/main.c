@@ -20,7 +20,6 @@
 #include "main.h"
 #include "dma.h"
 #include "fatfs.h"
-#include "ff.h"
 #include "sdmmc.h"
 #include "spi.h"
 #include "usart.h"
@@ -29,7 +28,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "stm32f7xx_hal.h"
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -77,8 +77,6 @@ int __io_putchar(int ch)
 int main(void)
 {
 
-  /* USER CODE BEGIN 1 */
-
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -105,9 +103,15 @@ int main(void)
   MX_SDMMC1_SD_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
-  //setvbuf(stdout, NULL, _IONBF, 0);
+  printf("Hello World !\r\n");
+  
 
-  /* Read a text file and display it */
+  /* USER CODE BEGIN 1 */
+  /* USER CODE END 2 */
+
+  /* Infinite loop */
+  /* USER CODE BEGIN WHILE */
+   /* Read a text file and display it */
   //FATFS FatFs;   /* Work area (filesystem object) for logical drive */
 
   FIL fil;        /* File object */
@@ -129,13 +133,8 @@ int main(void)
   /* Close the file */
   f_close(&fil);
 
- 
-  /* USER CODE END 2 */
-
-  /* Infinite loop */
-  /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+  while (1) {
+    
 
     /* USER CODE END WHILE */
 
