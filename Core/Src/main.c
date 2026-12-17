@@ -38,6 +38,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+const char* resultats = "The escape code is 'ESE-I5#2026'.";
 
 /* USER CODE END PD */
 
@@ -165,13 +166,18 @@ int main(void)
   f_mount(&SDFatFS, "", 0);
 
   /* Open a text file */
-  fr = f_open(&fil, "MIAOU.txt", FA_READ);
+  fr = f_open(&fil, "RESULTATS.txt", FA_READ);
   if (fr) return (int)fr;
 
   /* Read every line and display it */
   while (f_gets(line, sizeof line, &fil)) {
       printf("%s", line);
   }
+
+  f_close(&fil);
+
+  fr = f_open(&fil,"RESULTATS.txt", FA_WRITE);
+  f_printf(&fil,resultats);
 
   //find_image_file ();
   list_dir ("");
