@@ -19,13 +19,6 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "fatfs.h"
-/*#include "dma.h"
-#include "ff.h"
-#include "sdmmc.h"
-#include "spi.h"
-#include "usart.h"
-#include "gpio.h"
-*/
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -122,12 +115,50 @@ int main(void)
 	FIL fil;        /* File object */
   char line[512]; /* Line buffer */
   FRESULT fr;     /* FatFs return code */
+	uint8_t wtext[] = "The escape code is 'ESE-I5#2026'. AND MERRY CHRISTMAS!!! \r\n"; /* File write buffer */
+	
+	uint32_t byteswritten, bytesread; /* File write/read counts */
+	uint8_t rtext[_MAX_SS];/* File read buffer */
 
+
+	// WRITE FILE 
+printf("in write\r\n");
+if(f_mount(&SDFatFS, (TCHAR const*)SDPath, 0) != FR_OK)
+		{
+			
+			Error_Handler();
+		}
+		else
+		{
+				//Open file for writing (Create)
+				printf("open file for writing\r\n");
+				if(f_open(&SDFile, "RESULTATS.txt", FA_CREATE_ALWAYS | FA_WRITE) != FR_OK)
+				{
+					Error_Handler();
+				}
+				else
+				{
+					//Write to the text file
+					fr = f_write(&SDFile, wtext, strlen((char *)wtext), (void *)&byteswritten);
+					if((byteswritten == 0) || (fr != FR_OK))
+					{
+						Error_Handler();
+					}
+					else
+					{
+						f_close(&SDFile);
+					}
+				}
+		}
+		f_mount(&SDFatFS, (TCHAR const*)NULL, 0);
+
+
+	// READ FILE 
   /* Give a work area to the default drive */
-  f_mount(&SDFatFS, "", 0);
+  //f_mount(&SDFatFS, "", 0);
 
   /* Open a text file */
-  fr = f_open(&fil, "MIAOU.txt", FA_READ);
+  fr = f_open(&fil, "RESULTATS.txt", FA_READ);
   if (fr) return (int)fr;
 
   /* Read every line and display it */
@@ -138,6 +169,9 @@ int main(void)
   /* Close the file */
   f_close(&fil);
 		
+
+
+	
   /* USER CODE END 2 */
 
   /* Infinite loop */
