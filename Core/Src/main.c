@@ -24,12 +24,12 @@
 #include "spi.h"
 #include "usart.h"
 #include "gpio.h"
-#include <stdio.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "stm32f7xx_hal.h"
 #include <stdio.h>
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -77,6 +77,8 @@ int __io_putchar(int ch)
 int main(void)
 {
 
+  /* USER CODE BEGIN 1 */
+
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -117,7 +119,6 @@ int main(void)
     DIR dj;         /* Directory object */
     FILINFO fno;    /* File information */
  
-  f_mount(&SDFatFS, "", 0);
     fr = f_findfirst(&dj, &fno, "", "*"); /* Start to find JPEG image files */
  
     while (fr == FR_OK && fno.fname[0]) {     /* Repeat while an item is found */
@@ -127,32 +128,66 @@ int main(void)
  
     f_closedir(&dj);
 }
-find_image_file();
 
-
+  void read_file_miaou (void)
+{
   FIL fil;        /* File object */
   char line[512]; /* Line buffer */
-  FRESULT fr;     /* FatFs return code */
 
   /* Give a work area to the default drive */
-  f_mount(&SDFatFS, "", 0);
 
   /* Open a text file */
-  fr = f_open(&fil, "MIAOU.txt", FA_READ);
-  if (fr) return (int)fr;
+  f_open(&fil, "MIAOU.txt", FA_READ);
 
   /* Read every line and display it */
   while (f_gets(line, sizeof line, &fil)) {
       printf("%s", line);
   }
+  printf("\r\n");
 
   /* Close the file */
   f_close(&fil);
 
+}
 
+  void read_file_result (void)
+{
+  FIL fil;        /* File object */
+  char line[512]; /* Line buffer */
 
+  /* Give a work area to the default drive */
 
-  
+  /* Open a text file */
+  f_open(&fil, "RESULTATS.txt", FA_READ);
+
+  /* Read every line and display it */
+  while (f_gets(line, sizeof line, &fil)) {
+      printf("%s", line);
+  }
+  printf("\r\n");
+
+  /* Close the file */
+  f_close(&fil);
+
+}
+
+void write_file(void) {
+  uint32_t byteswritten;
+  uint8_t wtext[] = "The Result is ESE-I5#2026";
+
+  //f_mount(&SDFatFS, "", 0);
+
+  f_open(&SDFile, "RESULTATS.TXT", FA_CREATE_ALWAYS | FA_WRITE);
+  f_write(&SDFile, wtext, strlen((char *)wtext), (void *)&byteswritten);
+  f_close(&SDFile);
+}
+
+f_mount(&SDFatFS, "", 0);
+read_file_miaou();
+write_file();
+find_image_file();
+read_file_result();
+
   while (1) {
     
 
