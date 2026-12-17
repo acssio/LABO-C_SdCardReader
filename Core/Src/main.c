@@ -19,6 +19,13 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "fatfs.h"
+/*#include "dma.h"
+#include "ff.h"
+#include "sdmmc.h"
+#include "spi.h"
+#include "usart.h"
+#include "gpio.h"
+*/
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -55,21 +62,7 @@ SPI_HandleTypeDef hspi2;
 DMA_HandleTypeDef hdma_spi2_tx;
 
 /* USER CODE BEGIN PV */
-uint16_t buffer[LCD_HEIGHT*LCD_WIDTH];
-uint16_t buffer2[LCD_HEIGHT*LCD_WIDTH];
-uint8_t testDMA[] = "testing dma"; 
-BMP_STRUCT bmp_struct; 
-extern char plane[]; 
-extern char logo[]; 
-extern char angryRle[];
-extern char f0[]; 
-extern char f1[]; 
-extern char f2[]; 
-extern char f3[]; 
-extern char f4[]; 
-extern char f5[]; 
-extern char f6[];
-extern char f7[]; 
+
 
 /* USER CODE END PV */
 
@@ -97,10 +90,8 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-FRESULT res; /* FatFs function common result code */
-uint32_t byteswritten, bytesread; /* File write/read counts */
-uint8_t wtext[] = "STM32 FATFS works great!"; /* File write buffer */
-uint8_t rtext[_MAX_SS];/* File read buffer */
+  
+	
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -126,39 +117,27 @@ uint8_t rtext[_MAX_SS];/* File read buffer */
   MX_SDMMC1_SD_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
-	if(f_mount(&SDFatFS, (TCHAR const*)SDPath, 0) != FR_OK)
-		{
-			Error_Handler();
-		}
-		else
-		{
-			if(f_mkfs((TCHAR const*)SDPath, FM_ANY, 0, rtext, sizeof(rtext)) != FR_OK)
-		 {
-				Error_Handler();
-		 }
-			else
-			{
-				//Open file for writing (Create)
-				if(f_open(&SDFile, "STM32.TXT", FA_CREATE_ALWAYS | FA_WRITE) != FR_OK)
-				{
-					Error_Handler();
-				}
-				else
-				{
-					//Write to the text file
-					res = f_write(&SDFile, wtext, strlen((char *)wtext), (void *)&byteswritten);
-					if((byteswritten == 0) || (res != FR_OK))
-					{
-						Error_Handler();
-					}
-					else
-					{
-						f_close(&SDFile);
-					}
-				}
-			}
-		}
-		f_mount(&SDFatFS, (TCHAR const*)NULL, 0);
+	printf("hello\r\n ");
+	
+	FIL fil;        /* File object */
+  char line[512]; /* Line buffer */
+  FRESULT fr;     /* FatFs return code */
+
+  /* Give a work area to the default drive */
+  f_mount(&SDFatFS, "", 0);
+
+  /* Open a text file */
+  fr = f_open(&fil, "MIAOU.txt", FA_READ);
+  if (fr) return (int)fr;
+
+  /* Read every line and display it */
+  while (f_gets(line, sizeof line, &fil)) {
+      printf("%s", line);
+  }
+
+  /* Close the file */
+  f_close(&fil);
+		
   /* USER CODE END 2 */
 
   /* Infinite loop */
