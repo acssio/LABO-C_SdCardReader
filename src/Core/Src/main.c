@@ -114,7 +114,7 @@ int main(void)
 
   if (f_mount(&SDFatFS, (TCHAR const*) SDPath, 0) == FR_OK){
     
-    if (f_open(&SDFile, "MIAOU.TXT", FA_READ) == FR_OK){
+    if (f_open(&SDFile, "MIAOU.c", FA_READ) == FR_OK){
       f_read(&SDFile, buff, 2000, &temp);
       f_close(&SDFile);
       printf("%s\n", buff);

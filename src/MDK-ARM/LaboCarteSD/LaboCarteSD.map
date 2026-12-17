@@ -3533,7 +3533,8 @@ Memory Map of the image
     0x08005778   0x08005778   0x000000c8   Code   RO         1087    .text.get_fat       ff.o
     0x08005840   0x08005840   0x00000004   Code   RO          158    .text.get_fattime   fatfs.o
     0x08005844   0x08005844   0x00000004   PAD
-    0x08005848   0x08005848   0x00000258   Code   RO           11    .text.main          main.o
+    0x08005848   0x08005848   0x00000254   Code   RO           11    .text.main          main.o
+    0x08005a9c   0x08005a9c   0x00000004   PAD
     0x08005aa0   0x08005aa0   0x00000080   Code   RO         1083    .text.move_window   ff.o
     0x08005b20   0x08005b20   0x00000118   Code   RO         1137    .text.put_fat       ff.o
     0x08005c38   0x08005c38   0x000000d0   Code   RO         1097    .text.sync_fs       ff.o
@@ -3599,7 +3600,7 @@ Image component sizes
         26          0          0          0          0       1212   fatfs_platform.o
       7044        378        128          0         40      77231   ff.o
         76          0          0          0         12       3324   ff_gen_drv.o
-       778         12          0          0        520      10896   main.o
+       774          8          0          0        520      10896   main.o
        248          0         23          0          0       3301   retarget_io.o
        516          4         20          1          8       4355   sd_diskio.o
         64         26        456          0       3072        860   startup_stm32f746xx.o
@@ -3619,7 +3620,7 @@ Image component sizes
     ----------------------------------------------------------------------
      20154        432        684         16       4792     261206   Object Totals
          0          0         32          0          0          0   (incl. Generated)
-       384          0          1          3         11          0   (incl. Padding)
+       388          4          1          3         11          0   (incl. Padding)
 
     ----------------------------------------------------------------------
 
