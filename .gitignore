@@ -2,4 +2,6 @@ build
 mx.scratch
 .settings
 .vscode
-Labo_8.ioc
+
+# Untracked files (IOC)
+*.ioc
