@@ -45,14 +45,7 @@ int __io_putchar(int ch)
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
-extern char f0[];
-extern char f1[];
-extern char f2[];
-extern char f3[];
-extern char f4[];
-extern char f5[];
-extern char f6[];
-extern char f7[];
+
 
 /* USER CODE END PD */
 
@@ -95,8 +88,6 @@ void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi) {
 int main(void)
 {
 
-  /* USER CODE BEGIN 1 */
-
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -123,27 +114,48 @@ int main(void)
   MX_SDMMC1_SD_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
+  printf("Hello World !\r\n");
   
+
+  /* USER CODE BEGIN 1 */
+FRESULT res; /* FatFs function common result code */
+uint32_t byteswritten, bytesread; /* File write/read counts */
+uint8_t wtext[] = "STM32 FATFS works great!"; /* File write buffer */
+uint8_t rtext[_MAX_SS];/* File read buffer */
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  SCB_EnableICache();
-  SCB_EnableDCache();
-
-  setvbuf(stdout, NULL, _IONBF, 0);
-  printf("Hello World !\r\n");
-
   
-
-  
-
+  if(f_mount(&SDFatFS, (TCHAR const*)SDPath, 0) != FR_OK)
+	{
+		Error_Handler();
+	}
+	else
+	{
+		if(f_mkfs((TCHAR const*)SDPath, FM_ANY, 0, rtext, sizeof(rtext)) != FR_OK)
+	 {
+			Error_Handler();
+	 }
+		else
+		{
+			//Open file for writing (Create)
+			if(f_open(&SDFile, "MIAOU.TXT",FA_READ) != FR_OK)
+			{
+				Error_Handler();
+			}
+			else
+			{
+				//Write to the text file
+        res = f_read(&SDFile, rtext, );
+				f_close(&SDFile);
+			}
+		}
+	}
+	f_mount(&SDFatFS, (TCHAR const*)NULL, 0);
 
   while (1) {
     
-
-    
-
 
     /* USER CODE END WHILE */
 
