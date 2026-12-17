@@ -22,7 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "stdio.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -107,6 +107,33 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+
+  uint8_t* buff;
+  UINT temp = 0;
+
+  if (f_open(&SDFile, "MIAOU.TXT", FA_READ)){
+
+  }
+  else {
+    f_read(&SDFile, buff, 10, &temp);
+    f_close(&SDFile);
+    printf("%s", buff);
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   while (1)
   {
     /* USER CODE END WHILE */
