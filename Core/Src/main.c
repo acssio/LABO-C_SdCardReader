@@ -70,6 +70,10 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+  FRESULT res; /* FatFs function common result code */
+  uint32_t byteswritten, bytesread; /* File write/read counts */
+  uint8_t wtext[] = "STM32 FATFS works great!"; /* File write buffer */
+  uint8_t rtext[_MAX_SS];/* File read buffer */
 
   /* USER CODE END 1 */
 
@@ -97,6 +101,18 @@ int main(void)
   MX_SDMMC1_SD_Init();
   MX_FATFS_Init();
   /* USER CODE BEGIN 2 */
+  	if(f_mount(&SDFatFS, (TCHAR const*)SDPath, 0) != FR_OK)
+	{
+		Error_Handler();
+	}
+	else
+	{
+		if(f_mkfs((TCHAR const*)SDPath, FM_ANY, 0, rtext, sizeof(rtext)) != FR_OK)
+	 {
+			Error_Handler();
+	 }
+	}
+	f_mount(&SDFatFS, (TCHAR const*)NULL, 0);
 
   /* USER CODE END 2 */
 
