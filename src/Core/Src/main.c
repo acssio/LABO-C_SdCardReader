@@ -108,8 +108,8 @@ int main(void)
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 
-  uint8_t* buff;
   UINT temp = 0;
+  uint8_t* buff;
 
 
   if (f_mount(&SDFatFS, (TCHAR const*) SDPath, 0) == FR_OK){
@@ -120,21 +120,7 @@ int main(void)
       printf("%s\n", buff);
     }
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	
   while (1)
   {
     /* USER CODE END WHILE */
