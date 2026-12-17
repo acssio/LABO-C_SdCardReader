@@ -46,6 +46,8 @@ SD_HandleTypeDef hsd1;
 DMA_HandleTypeDef hdma_sdmmc1_tx;
 DMA_HandleTypeDef hdma_sdmmc1_rx;
 
+UART_HandleTypeDef huart1;
+
 /* USER CODE BEGIN PV */
 
 uint8_t rtext[_MAX_SS];/* File read buffer */
@@ -58,12 +60,18 @@ static void MPU_Config(void);
 static void MX_GPIO_Init(void);
 static void MX_DMA_Init(void);
 static void MX_SDMMC1_SD_Init(void);
+static void MX_USART1_UART_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+int __io_putchar(int ch)
+{
+    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+    return ch;
+}
 
 /* USER CODE END 0 */
 
@@ -75,10 +83,9 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	uint8_t temp = 0;
-	uint32_t bytesread; /* File write/read counts */
-	char line[128] = {0};
+	uint32_t byteswritten, bytesread; /* File write/read counts */
 	FRESULT res;
+	uint8_t wtext[] = "The escape code is 'ESE-I5#2026'.";
 
 
   /* USER CODE END 1 */
@@ -107,54 +114,36 @@ int main(void)
   MX_DMA_Init();
   MX_SDMMC1_SD_Init();
   MX_FATFS_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
+
+	//Lire fichier-------------------------------------------------------------
 	if(f_mount(&SDFatFS, "", 0) != FR_OK)
 	{
 		Error_Handler();
 	}
 	else
 	{
-	    res = f_open(&SDFile, "MIAOU.txt", FA_READ);
-	    if (res == FR_OK) {
+		res = f_open(&SDFile, "Meilleurs_Veux.txt", FA_READ);
+		if (res == FR_OK) {
 
-	    	res = f_read(&SDFile, rtext, sizeof(rtext), (void *) &bytesread);
-
-	    	if (res == FR_OK) {
-	    		temp = 99;
-	    	}
-
-	        f_close(&SDFile);
-	    }
-	}
+			f_read(&SDFile, rtext, sizeof(rtext), (void *) &bytesread);
 
 
-		/*
-		if(f_mkfs((TCHAR const*)SDPath, FM_ANY, 0, rtext, sizeof(rtext)) != FR_OK)
-	 {
-			Error_Handler();
-	 }
-		else
-		{
-			//Open file for reading
-			if(f_open(&SDFile, "MIAOU.TXT", FA_READ) != FR_OK)
-			{
-				Error_Handler();
-			}
-			else
-			{
-
-		        FRESULT res = f_read(&SDFile, rtext, sizeof(rtext), (void *) &bytesread);
-		        if (res == FR_OK) {
-
-		        }
-				f_close(&SDFile);
-			}
 		}
-	}
-	f_mount(&SDFatFS, (TCHAR const*)NULL, 0);*/
+		printf("%s\r\n", (char *)rtext);
+/*
+		//Ecrire solution-------------------------------------------------------------
+		res = f_open(&SDFile, "RESULTATS.txt", FA_CREATE_ALWAYS | FA_WRITE);
+		f_write(&SDFile, wtext, sizeof(wtext), (void *) &byteswritten);*/
 
-	temp = 1;
+
+		f_close(&SDFile);
+	}
+
+
+
 
 
   /* USER CODE END 2 */
@@ -241,6 +230,41 @@ static void MX_SDMMC1_SD_Init(void)
   /* USER CODE BEGIN SDMMC1_Init 2 */
 
   /* USER CODE END SDMMC1_Init 2 */
+
+}
+
+/**
+  * @brief USART1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART1_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART1_Init 0 */
+
+  /* USER CODE END USART1_Init 0 */
+
+  /* USER CODE BEGIN USART1_Init 1 */
+
+  /* USER CODE END USART1_Init 1 */
+  huart1.Instance = USART1;
+  huart1.Init.BaudRate = 115200;
+  huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  huart1.Init.StopBits = UART_STOPBITS_1;
+  huart1.Init.Parity = UART_PARITY_NONE;
+  huart1.Init.Mode = UART_MODE_TX_RX;
+  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart1.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart1.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART1_Init 2 */
+
+  /* USER CODE END USART1_Init 2 */
 
 }
 
@@ -394,14 +418,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF13_DCMI;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : VCP_RX_Pin */
-  GPIO_InitStruct.Pin = VCP_RX_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
-  HAL_GPIO_Init(VCP_RX_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : QSPI_NCS_Pin */
   GPIO_InitStruct.Pin = QSPI_NCS_Pin;
@@ -606,14 +622,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.Alternate = GPIO_AF2_TIM5;
   HAL_GPIO_Init(ARDUINO_PWM_CS_D5_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : VCP_TX_Pin */
-  GPIO_InitStruct.Pin = VCP_TX_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
-  HAL_GPIO_Init(VCP_TX_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : ARDUINO_PWM_D10_Pin */
   GPIO_InitStruct.Pin = ARDUINO_PWM_D10_Pin;

@@ -29,6 +29,8 @@ Middlewares/FatFs/syscall.o: \
  ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_pwr_ex.h \
  ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_sd.h \
  ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_ll_sdmmc.h \
+ ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_uart.h \
+ ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_uart_ex.h \
  ../../FATFS/Target/bsp_driver_sd.h ../../FATFS/Target/fatfs_platform.h
 D:/projects/LABO-C_SdCardReader/loic/Middlewares/Third_Party/FatFs/src/option/../ff.h:
 D:/projects/LABO-C_SdCardReader/loic/Middlewares/Third_Party/FatFs/src/option/../integer.h:
@@ -60,5 +62,7 @@ D:/projects/LABO-C_SdCardReader/loic/Middlewares/Third_Party/FatFs/src/option/..
 ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_pwr_ex.h:
 ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_sd.h:
 ../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_ll_sdmmc.h:
+../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_uart.h:
+../../Drivers/STM32F7xx_HAL_Driver/Inc/stm32f7xx_hal_uart_ex.h:
 ../../FATFS/Target/bsp_driver_sd.h:
 ../../FATFS/Target/fatfs_platform.h:
