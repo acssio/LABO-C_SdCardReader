@@ -20,15 +20,14 @@
 #include "main.h"
 #include "dma.h"
 #include "fatfs.h"
-#include "ff.h"
 #include "sdmmc.h"
 #include "spi.h"
 #include "usart.h"
 #include "gpio.h"
-#include <stdio.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
 
 /* USER CODE END Includes */
 
@@ -67,6 +66,22 @@ int __io_putchar(int ch)
     return ch;
 }
  
+
+void find_image_file (void)
+{
+  FRESULT fr;     /* Return value */
+  DIR dj;         /* Directory object */
+  FILINFO fno;    /* File information */
+
+  fr = f_findfirst(&dj, &fno, "/", "*.*"); /* find all*/
+
+  while (fr == FR_OK && fno.fname[0]) {     /* Repeat while an item is found */
+      printf("%s\n", fno.fname);            /* Print the object name */
+      fr = f_findnext(&dj, &fno);           /* Search for next item */
+  }
+
+  f_closedir(&dj);
+}
 
 /* USER CODE END 0 */
 
@@ -125,6 +140,8 @@ int main(void)
   while (f_gets(line, sizeof line, &fil)) {
       printf("%s", line);
   }
+
+  find_image_file ();
 
   /* Close the file */
   f_close(&fil);
