@@ -111,8 +111,24 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-   /* Read a text file and display it */
-  //FATFS FatFs;   /* Work area (filesystem object) for logical drive */
+  void find_image_file (void)
+{
+    FRESULT fr;     /* Return value */
+    DIR dj;         /* Directory object */
+    FILINFO fno;    /* File information */
+ 
+  f_mount(&SDFatFS, "", 0);
+    fr = f_findfirst(&dj, &fno, "", "*"); /* Start to find JPEG image files */
+ 
+    while (fr == FR_OK && fno.fname[0]) {     /* Repeat while an item is found */
+        printf("%s\n", fno.fname);            /* Print the object name */
+        fr = f_findnext(&dj, &fno);           /* Search for next item */
+    }
+ 
+    f_closedir(&dj);
+}
+find_image_file();
+
 
   FIL fil;        /* File object */
   char line[512]; /* Line buffer */
@@ -133,6 +149,10 @@ int main(void)
   /* Close the file */
   f_close(&fil);
 
+
+
+
+  
   while (1) {
     
 
