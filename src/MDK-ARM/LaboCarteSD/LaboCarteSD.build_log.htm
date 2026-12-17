@@ -41,6 +41,12 @@ Package Vendor: ARM
    * Component: CORE Version: 6.1.1
 
 Package Vendor: Keil
+                https://www.keil.com/pack/Keil.ARM_Compiler.1.7.2.pack
+                Keil::ARM_Compiler@1.7.2
+                Keil ARM Compiler extensions for ARM Compiler 5 and ARM Compiler 6
+   * Component: STDOUT Variant: ITM Version: 1.2.0
+
+Package Vendor: Keil
                 http://www.keil.com/pack/Keil.STM32F7xx_DFP.2.12.0.pack
                 Keil::STM32F7xx_DFP@2.12.0
                 STMicroelectronics STM32F7 Series Device Support, Drivers and Examples
@@ -54,7 +60,10 @@ Package Vendor: Keil
 
    * Component: ARM::CMSIS:CORE@6.1.1
       Include file:  CMSIS/Core/Include/tz_context.h
-Build Time Elapsed:  00:00:01
+
+   * Component: Keil::Compiler&ARM Compiler:I/O:STDOUT&ITM@1.2.0
+      Source file:   Source/retarget_io.c
+Build Time Elapsed:  00:00:00
 </pre>
 </body>
 </html>
