@@ -20,6 +20,7 @@
 #include "main.h"
 #include "dma.h"
 #include "fatfs.h"
+#include "ff.h"
 #include "sdmmc.h"
 #include "spi.h"
 #include "usart.h"
@@ -39,6 +40,20 @@
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 const char* resultats = "The escape code is 'ESE-I5#2026'.";
+const char* codedMessage = 
+	"         *\n"
+	"        /|\\\n"
+	"       /*|O\\\n"
+	"      /*/|\\*\\\n"
+	"     /X/O|*\\X\\\n"
+	"    /*/X/|\\X\\*\\\n"
+	"   /O/*/X|*\\O\\X\\\n"
+	"  /*/O/X/|\\X\\O\\*\\\n"
+	" /X/O/*/X|O\\X\\*\\O\\\n"
+	"/O/X/*/O/|\\X\\*\\O\\X\\\n"
+	"        |X|\n"
+	"        |X|\n"
+	"  Joyeuse Paques !";
 
 /* USER CODE END PD */
 
@@ -165,25 +180,25 @@ int main(void)
   /* Give a work area to the default drive */
   f_mount(&SDFatFS, "", 0);
 
+  fr = f_open(&fil,"Meilleurs_Veux.txt", FA_WRITE);
+  f_printf(&fil,codedMessage);
+  f_close(&fil);
+
   /* Open a text file */
-  fr = f_open(&fil, "RESULTATS.txt", FA_READ);
-  if (fr) return (int)fr;
+  fr = f_open(&fil, "Meilleurs_Veux.txt", FA_READ);
+  //if (fr) return (int)fr;
 
   /* Read every line and display it */
   while (f_gets(line, sizeof line, &fil)) {
       printf("%s", line);
   }
-
   f_close(&fil);
-
-  fr = f_open(&fil,"RESULTATS.txt", FA_WRITE);
-  f_printf(&fil,resultats);
 
   //find_image_file ();
   list_dir ("");
 
   /* Close the file */
-  f_close(&fil);
+  
 
  
   /* USER CODE END 2 */
